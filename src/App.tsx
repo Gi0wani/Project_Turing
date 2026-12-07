@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { OperationMode, ThemeMode } from './types';
 import { buildTuringMachine, computeTrace } from './utils/turingLogic';
 
@@ -13,6 +13,22 @@ import { PracticeSection } from './components/PracticeSection';
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>('dark');
   const isDark = theme === 'dark';
+
+  // Динамічно фарбує html та body під колір поточної теми для мобільних браузерів
+  useEffect(() => {
+    const bgColor = isDark ? '#020617' : '#f8fafc'; // slate-950 або slate-50
+    document.documentElement.style.backgroundColor = bgColor;
+    document.body.style.backgroundColor = bgColor;
+
+    // Оновлює колір системної шторки/статус-бару на телефоні
+    let metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (!metaThemeColor) {
+      metaThemeColor = document.createElement('meta');
+      metaThemeColor.setAttribute('name', 'theme-color');
+      document.head.appendChild(metaThemeColor);
+    }
+    metaThemeColor.setAttribute('content', bgColor);
+  }, [isDark]);
 
   // Стан бічного меню
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
